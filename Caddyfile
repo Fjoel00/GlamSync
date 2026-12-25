@@ -26,9 +26,9 @@
     handle {
         root * /srv/frontend
 
-        # El Service Worker y el manifest NUNCA deben cachearse de forma agresiva
+        # El Service Worker, el manifest y el HTML raíz NUNCA deben cachearse de forma agresiva
         @pwa_meta {
-            path /sw.js /workbox-*.js /manifest.webmanifest /manifest.json /registerSW.js /index.html
+            path / /sw.js /workbox-*.js /manifest.webmanifest /manifest.json /registerSW.js /index.html
         }
         header @pwa_meta Cache-Control "no-cache, no-store, must-revalidate"
 
