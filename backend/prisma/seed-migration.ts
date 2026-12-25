@@ -29,7 +29,10 @@ async function main() {
     DO $$ BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_order_amounts_consistency') THEN
         ALTER TABLE "order_notes" ADD CONSTRAINT "chk_order_amounts_consistency" CHECK (
-          "total_amount" >= 0.00
+          "subtotal_gross" >= 0.00
+          AND "vat_rate" >= 0.00
+          AND "vat_amount" >= 0.00
+          AND "total_amount" >= 0.00
           AND "paid_amount" >= 0.00
           AND "paid_amount" <= "total_amount"
           AND "pending_amount" = ("total_amount" - "paid_amount")

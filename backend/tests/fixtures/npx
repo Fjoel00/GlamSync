@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+printf 'MOCK npx %s\n' "$*"
+if [ "${MOCK_FAIL_SEED:-false}" = "true" ] && [ "$*" = 'ts-node prisma/seed.ts' ]; then
+  exit 1
+fi

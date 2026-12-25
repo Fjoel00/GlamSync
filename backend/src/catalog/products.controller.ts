@@ -18,6 +18,13 @@ export class ProductsController {
     return this.catalogService.findAllProducts(includeInactive === 'true');
   }
 
+  @Get('next-sku')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
+  async getNextSku(@Query('brand') brand?: string) {
+    return this.catalogService.getNextCanonicalSku(brand || 'GEN');
+  }
+
   @Post('bulk-prices')
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)

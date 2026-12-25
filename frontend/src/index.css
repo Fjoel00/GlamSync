@@ -5,8 +5,8 @@
 @layer base {
   html, body {
     height: 100%;
-    background-color: #F7F8FA;
-    color: #202938;
+    background-color: #F5F8F7;
+    color: #1A273E;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -15,6 +15,14 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
 }
 
 /* Custom subtle scrollbar */
@@ -26,9 +34,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D0D7E2;
+  background: #C5D9D4;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9EACB9;
+  background: #8A9DA1;
 }

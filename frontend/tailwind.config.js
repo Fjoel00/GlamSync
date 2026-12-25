@@ -7,11 +7,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F7F8FA',
+        canvas: '#F5F8F7',
         surface: {
           DEFAULT: '#FFFFFF',
-          elevated: '#FDFCFC',
-          muted: '#F1F4F9',
+          elevated: '#FEFFFF',
+          muted: '#EDF5F3',
         },
         obsidian: {
           DEFAULT: '#141416',
@@ -19,20 +19,21 @@ export default {
           border: '#282B30',
         },
         coral: {
-          50: '#FDF3F1',
-          100: '#FBE4DF',
-          500: '#E05A3F',
-          600: '#C94B32',
-          700: '#A83B25',
+          50: '#EAF5F2',
+          100: '#D8EEE8',
+          200: '#B9DFD5',
+          500: '#108474',
+          600: '#0B7164',
+          700: '#07584F',
         },
         border: {
-          DEFAULT: '#E7EAF0',
-          strong: '#D0D7E2',
+          DEFAULT: '#DFEAE7',
+          strong: '#C5D9D4',
         },
         ink: {
-          primary: '#202938',
-          secondary: '#687385',
-          muted: '#9EACB9',
+          primary: '#1A273E',
+          secondary: '#5F717A',
+          muted: '#8A9DA1',
         },
         safe: {
           DEFAULT: '#16A36A',

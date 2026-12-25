@@ -3,9 +3,10 @@ import { useAuthStore } from './store/auth.store';
 import { useCartStore } from './store/cart.store';
 import { SyncManager } from './sync/sync-manager';
 import { LoginPage } from './pages/LoginPage';
-import { TabletHeader } from './components/layout/TabletHeader';
+import { TabletHeader, AppTab } from './components/layout/TabletHeader';
 import { BottomNav } from './components/layout/BottomNav';
 import { PosOrderBuilderPage } from './pages/PosOrderBuilderPage';
+import { MonthlyOrdersPage } from './pages/MonthlyOrdersPage';
 import { CustomersListPage } from './pages/CustomersListPage';
 import { CustomerLedgerPage } from './pages/CustomerLedgerPage';
 import { ReportsSalesVsBonifPage } from './pages/ReportsSalesVsBonifPage';
@@ -14,7 +15,7 @@ import { CatalogAdminPage } from './pages/CatalogAdminPage';
 export const App: React.FC = () => {
   const { isAuthenticated } = useAuthStore();
   const { setSelectedCustomerId } = useCartStore();
-  const [currentTab, setCurrentTab] = useState<'pos' | 'customers' | 'reports' | 'catalog'>('pos');
+  const [currentTab, setCurrentTab] = useState<AppTab>('pos');
   const [activeLedgerCustomerId, setActiveLedgerCustomerId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-100 overflow-hidden font-sans">
+    <div className="h-screen w-screen flex flex-col bg-canvas overflow-hidden font-sans">
       <TabletHeader
         currentTab={currentTab}
         onSelectTab={(tab) => {
@@ -59,6 +60,9 @@ export const App: React.FC = () => {
           <>
             {currentTab === 'pos' && (
               <PosOrderBuilderPage onOpenLedger={handleOpenLedger} />
+            )}
+            {currentTab === 'orders' && (
+              <MonthlyOrdersPage onOpenLedger={handleOpenLedger} />
             )}
             {currentTab === 'customers' && (
               <CustomersListPage

@@ -8,40 +8,55 @@ export class LedgerService {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * Obtiene el siguiente correlativo oficial bloqueando la fila de la secuencia con FOR UPDATE
+   * Obtiene el siguiente correlativo mensual para Notas de Pedido (ej: NP-202612-0001).
+   * Reinicia en 1 cada mes calendario (hora Europe/Madrid) y nunca reutiliza números anulados.
+   */
+  async getNextMonthlyOrderNumber(
+    tx: Prisma.TransactionClient,
+    referenceDate: Date = new Date(),
+  ): Promise<string> {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Madrid',
+      year: 'numeric',
+      month: '2-digit',
+    }).formatToParts(referenceDate);
+
+    const year = parts.find((p) => p.type === 'year')?.value || String(referenceDate.getUTCFullYear());
+    const month = parts.find((p) => p.type === 'month')?.value || String(referenceDate.getUTCMonth() + 1).padStart(2, '0');
+
+    const docType = `ALBARAN-${year}-${month}`;
+    const prefix = `NP-${year}${month}-`;
+
+    const rows = await tx.$queryRaw<Array<{ prefix: string; last_value: number }>>`
+      INSERT INTO document_sequences (doc_type, prefix, last_value, updated_at)
+      VALUES (${docType}, ${prefix}, 1, NOW())
+      ON CONFLICT (doc_type)
+      DO UPDATE SET last_value = document_sequences.last_value + 1, updated_at = NOW()
+      RETURNING prefix, last_value
+    `;
+
+    const seq = rows[0];
+    return `${seq.prefix}${String(seq.last_value).padStart(4, '0')}`;
+  }
+
+  /**
+   * Obtiene el siguiente correlativo oficial atómico para recibos o documentos globales
    */
   async getNextOfficialNumber(
     tx: Prisma.TransactionClient,
     docType: 'ALBARAN' | 'RECIBO',
   ): Promise<string> {
-    const rows = await tx.$queryRaw<Array<{ doc_type: string; prefix: string; last_value: number }>>`
-      SELECT doc_type, prefix, last_value
-      FROM document_sequences
-      WHERE doc_type = ${docType}
-      FOR UPDATE
+    const defaultPrefix = docType === 'ALBARAN' ? 'ALB-0001-' : 'REC-0001-';
+    const rows = await tx.$queryRaw<Array<{ prefix: string; last_value: number }>>`
+      INSERT INTO document_sequences (doc_type, prefix, last_value, updated_at)
+      VALUES (${docType}, ${defaultPrefix}, 1, NOW())
+      ON CONFLICT (doc_type)
+      DO UPDATE SET last_value = document_sequences.last_value + 1, updated_at = NOW()
+      RETURNING prefix, last_value
     `;
-
-    if (!rows || rows.length === 0) {
-      // Si no existe, inicializar
-      const prefix = docType === 'ALBARAN' ? 'ALB-0001-' : 'REC-0001-';
-      await tx.$executeRaw`
-        INSERT INTO document_sequences (doc_type, prefix, last_value, updated_at)
-        VALUES (${docType}, ${prefix}, 1, NOW())
-        ON CONFLICT (doc_type) DO UPDATE SET last_value = document_sequences.last_value + 1
-      `;
-      return `${prefix}${String(1).padStart(8, '0')}`;
-    }
 
     const seq = rows[0];
-    const nextVal = seq.last_value + 1;
-
-    await tx.$executeRaw`
-      UPDATE document_sequences
-      SET last_value = ${nextVal}, updated_at = NOW()
-      WHERE doc_type = ${docType}
-    `;
-
-    return `${seq.prefix}${String(nextVal).padStart(8, '0')}`;
+    return `${seq.prefix}${String(seq.last_value).padStart(8, '0')}`;
   }
 
   /**

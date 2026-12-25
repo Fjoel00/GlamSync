@@ -92,9 +92,25 @@ export class SyncService {
       }
     }
 
+    const successfulCustomerIds = [...new Set(
+      batchDto.operations
+        .filter((op) => results.some((result) => result.outboxId === op.outboxId &&
+          (result.status === 'PROCESSED' || result.status === 'ALREADY_PROCESSED')))
+        .map((op) => op.payload.customerId)
+        .filter((id): id is string => typeof id === 'string'),
+    )];
+    const customers = await this.prisma.customer.findMany({
+      where: { id: { in: successfulCustomerIds } },
+      select: { id: true, currentBalance: true },
+    });
+
     return {
       processedAt: new Date().toISOString(),
       results,
+      customerBalances: customers.map((customer) => ({
+        customerId: customer.id,
+        currentBalance: customer.currentBalance.toString(),
+      })),
     };
   }
 }

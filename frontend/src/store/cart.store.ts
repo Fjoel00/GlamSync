@@ -11,8 +11,8 @@ export interface CartItem {
   productName: string;
   quantity: number;
   esBonificado: boolean;
-  referenceUnitPrice: string; // Precio base de lista
-  unitPrice: string; // Precio cobrado (0.00 si esBonificado)
+  referenceUnitPrice: string; // Precio base de lista (sin IVA)
+  unitPrice: string; // Precio cobrado (sin IVA; 0.00 si esBonificado)
   lineTotal: string;
   isCustomItem?: boolean;
   customBrandHint?: string | null;
@@ -22,9 +22,11 @@ interface CartState {
   selectedCustomerId: string | null;
   items: CartItem[];
   notes: string;
+  vatRate: string;
 
   setSelectedCustomerId: (id: string | null) => void;
   setNotes: (notes: string) => void;
+  setVatRate: (rate: string) => void;
 
   addProduct: (product: LocalProduct, quantity?: number) => void;
   addBonificationToLine: (parentCartItemId: string, defaultQty?: number) => void;
@@ -32,11 +34,13 @@ interface CartState {
   addMatrixShades: (entries: Array<{ product: LocalProduct; quantity: number }>) => void;
   addCustomItem: (name: string, price: number | string, quantity?: number, brandHint?: string) => void;
   updateQuantity: (cartItemId: string, deltaOrExact: number, isExact?: boolean) => void;
+  updateUnitPrice: (cartItemId: string, newPrice: number | string) => void;
   removeItem: (cartItemId: string) => void;
   clearCart: () => void;
 
-  // Calculadoras
+  // Calculadoras con precisión Decimal (Base Imponible + IVA 21% = Total)
   getSubtotalGross: () => string;
+  getVatAmount: () => string;
   getTotalBonifiedValue: () => string;
   getTotalAmount: () => string;
 }
@@ -45,13 +49,18 @@ export const useCartStore = create<CartState>((set, get) => ({
   selectedCustomerId: null,
   items: [],
   notes: '',
+  vatRate: '21.00',
 
   setSelectedCustomerId: (id) => set({ selectedCustomerId: id }),
   setNotes: (notes) => set({ notes }),
+  setVatRate: (rate) => {
+    const num = Number(rate);
+    if (!Number.isFinite(num) || num < 0 || num > 100) return;
+    set({ vatRate: new Decimal(num).toFixed(2) });
+  },
 
   addProduct: (product, quantity = 1) => {
     const { items } = get();
-    // Buscar si ya existe una línea NO bonificada de este producto sin parent/promo/custom
     const existingIndex = items.findIndex(
       (it) => it.productId === product.id && !it.esBonificado && !it.promotionId && !it.isCustomItem,
     );
@@ -86,17 +95,11 @@ export const useCartStore = create<CartState>((set, get) => ({
     }
   },
 
-  /**
-   * Mecánica 3+3 en 1 toque:
-   * Al pulsar "+ Bonificar" en una línea padre, inserta una línea bonificada (0,00 €)
-   * vinculada directamente al parentLineId del padre.
-   */
   addBonificationToLine: (parentCartItemId, defaultQty) => {
     const { items } = get();
     const parent = items.find((i) => i.cartItemId === parentCartItemId);
     if (!parent) return;
 
-    // Buscar si ya tiene una línea bonificada hija vinculada
     const existingChildIndex = items.findIndex((i) => i.parentLineId === parentCartItemId);
     const qtyToBonify = defaultQty !== undefined ? defaultQty : parent.quantity;
 
@@ -131,12 +134,9 @@ export const useCartStore = create<CartState>((set, get) => ({
     }
   },
 
-  /**
-   * Agregado masivo ultra-rápido desde la Matriz de Tonos / Tintes
-   */
   addMatrixShades: (entries) => {
     const { items } = get();
-    let updated = [...items];
+    const updated = [...items];
 
     for (const { product, quantity } of entries) {
       if (quantity <= 0) continue;
@@ -173,9 +173,6 @@ export const useCartStore = create<CartState>((set, get) => ({
     set({ items: updated });
   },
 
-  /**
-   * Agrega un ítem no catalogado libre que ingresará a la cola de cuarentena
-   */
   addCustomItem: (name, price, quantity = 1, brandHint) => {
     const { items } = get();
     const unitPrice = new Decimal(price || 0);
@@ -197,9 +194,6 @@ export const useCartStore = create<CartState>((set, get) => ({
     set({ items: [...items, newItem] });
   },
 
-  /**
-   * Despliegue de Promociones Multiproducto (Combos / Kits)
-   */
   deployPromotionCombo: (promo, allProducts) => {
     const { items } = get();
     const comboGroupUuid = crypto.randomUUID();
@@ -254,28 +248,56 @@ export const useCartStore = create<CartState>((set, get) => ({
     set({ items: updated });
   },
 
+  /**
+   * Permite modificar manualmente el precio unitario (sin IVA) de cualquier línea no bonificada o promo
+   */
+  updateUnitPrice: (cartItemId, newPrice) => {
+    const num = Number(newPrice);
+    if (!Number.isFinite(num) || num < 0) return;
+
+    const { items } = get();
+    const priceDec = new Decimal(num).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+    const updated = items.map((it) => {
+      if (it.cartItemId !== cartItemId || it.esBonificado) return it;
+      return {
+        ...it,
+        unitPrice: priceDec.toFixed(2),
+        lineTotal: priceDec.times(it.quantity).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2),
+      };
+    });
+    set({ items: updated });
+  },
+
   removeItem: (cartItemId) => {
     const { items } = get();
-    // Si se remueve una línea padre, eliminar también sus líneas hijas bonificadas
     const updated = items.filter(
       (it) => it.cartItemId !== cartItemId && it.parentLineId !== cartItemId,
     );
     set({ items: updated });
   },
 
-  clearCart: () => set({ items: [], notes: '' }),
+  clearCart: () => set({ items: [], notes: '', vatRate: '21.00' }),
 
-  // Totales
+  // Base Imponible (suma de líneas vendidas sin IVA)
   getSubtotalGross: () => {
     const { items } = get();
-    let gross = new Decimal(0);
+    let base = new Decimal(0);
     for (const it of items) {
-      const refPrice = new Decimal(it.referenceUnitPrice || it.unitPrice || 0);
-      gross = gross.plus(refPrice.times(it.quantity));
+      if (!it.esBonificado) {
+        base = base.plus(new Decimal(it.lineTotal || 0));
+      }
     }
-    return gross.toFixed(2);
+    return base.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
   },
 
+  // IVA (21% sobre Base Imponible)
+  getVatAmount: () => {
+    const base = new Decimal(get().getSubtotalGross());
+    const rate = new Decimal(get().vatRate || '21.00');
+    return base.times(rate).dividedBy(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
+  },
+
+  // Valor referencial de unidades bonificadas (informativo)
   getTotalBonifiedValue: () => {
     const { items } = get();
     let bonif = new Decimal(0);
@@ -285,17 +307,13 @@ export const useCartStore = create<CartState>((set, get) => ({
         bonif = bonif.plus(refPrice.times(it.quantity));
       }
     }
-    return bonif.toFixed(2);
+    return bonif.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
   },
 
+  // Total Albarán con IVA incluido
   getTotalAmount: () => {
-    const { items } = get();
-    let total = new Decimal(0);
-    for (const it of items) {
-      if (!it.esBonificado) {
-        total = total.plus(new Decimal(it.lineTotal || 0));
-      }
-    }
-    return total.toFixed(2);
+    const base = new Decimal(get().getSubtotalGross());
+    const vat = new Decimal(get().getVatAmount());
+    return base.plus(vat).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
   },
 }));

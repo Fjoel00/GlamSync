@@ -1,6 +1,7 @@
 import { db } from '../db/dexie.db';
 import { ApiClient } from '../services/api.client';
 import { useAuthStore } from '../store/auth.store';
+import Decimal from 'decimal.js';
 
 export class SyncManager {
   private static isSyncing = false;
@@ -155,13 +156,28 @@ export class SyncManager {
 
       const response = await ApiClient.post('/sync/batch', payload);
 
-      if (response && response.results) {
+      if (response && Array.isArray(response.results) && Array.isArray(response.customerBalances)) {
+        const resultIds = response.results.map((result: any) => result.outboxId);
+        if (new Set(resultIds).size !== resultIds.length) {
+          throw new Error('La respuesta contiene operaciones duplicadas');
+        }
+        const serverBalances = new Map<string, string>(
+          response.customerBalances.map((entry: any) => [entry.customerId, entry.currentBalance]),
+        );
+
+        // Confirma resultados, saldos y cola en una sola transacción local.
+        await db.transaction('rw', [db.orders_local, db.payments_local, db.customers, db.sync_outbox], async () => {
         for (const res of response.results) {
           const outboxRecord = queuedItems.find((q) => q.id === res.outboxId);
           if (!outboxRecord) continue;
 
           if (res.status === 'PROCESSED' || res.status === 'ALREADY_PROCESSED') {
-            processedCount++;
+            const customerId = outboxRecord.payload.customerId;
+            const serverBalance = serverBalances.get(customerId);
+            const customer = await db.customers.get(customerId);
+            if (!customer || serverBalance === undefined) {
+              throw new Error(`Falta el saldo actualizado para el cliente ${customerId}`);
+            }
 
             // Actualizar registro de la orden o pago local
             if (outboxRecord.operationType === 'CREATE_ORDER') {
@@ -173,14 +189,13 @@ export class SyncManager {
                 customerResultingBalance: res.customerResultingBalance,
               });
 
-              // Si se procesó, sincronizar el saldo del cliente
               const order = await db.orders_local.get(outboxRecord.entityId);
-              if (order) {
-                await db.customers.update(order.customerId, {
-                  currentBalance: res.customerResultingBalance,
-                  pendingLocalDelta: '0.00',
-                });
-              }
+              if (!order) throw new Error('No se encontró el pedido local');
+              await db.customers.update(customerId, {
+                currentBalance: serverBalance,
+                pendingLocalDelta: new Decimal(customer.pendingLocalDelta || 0)
+                  .minus(order.pendingAmount).toFixed(2),
+              });
             } else if (outboxRecord.operationType === 'CREATE_PAYMENT') {
               await db.payments_local.update(outboxRecord.entityId, {
                 syncStatus: 'SYNCED',
@@ -188,16 +203,17 @@ export class SyncManager {
               });
 
               const payment = await db.payments_local.get(outboxRecord.entityId);
-              if (payment) {
-                await db.customers.update(payment.customerId, {
-                  currentBalance: res.customerResultingBalance,
-                  pendingLocalDelta: '0.00',
-                });
-              }
+              if (!payment) throw new Error('No se encontró el pago local');
+              await db.customers.update(customerId, {
+                currentBalance: serverBalance,
+                pendingLocalDelta: new Decimal(customer.pendingLocalDelta || 0)
+                  .plus(payment.amount).toFixed(2),
+              });
             }
 
             // Eliminar de outbox
             await db.sync_outbox.delete(outboxRecord.id);
+            processedCount++;
           } else {
             errorCount++;
             await db.sync_outbox.update(outboxRecord.id, {
@@ -207,8 +223,13 @@ export class SyncManager {
             });
           }
         }
+        });
+      } else {
+        throw new Error('La respuesta de sincronización no contiene los saldos necesarios');
       }
     } catch (err: any) {
+      processedCount = 0;
+      errorCount = 0;
       console.warn('[SyncManager] Error procesando outbox batch:', err.message);
     } finally {
       this.isSyncing = false;

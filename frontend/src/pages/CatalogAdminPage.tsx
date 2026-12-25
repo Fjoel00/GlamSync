@@ -802,7 +802,7 @@ export const CatalogAdminPage: React.FC = () => {
                 type="button"
                 disabled={!targetProductId}
                 onClick={handleMapToExisting}
-                className="px-4 py-2 bg-coral hover:bg-coral-dark text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                className="px-4 py-2 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-xs font-bold disabled:opacity-50"
               >
                 Confirmar Homologación
               </button>
@@ -829,15 +829,33 @@ export const CatalogAdminPage: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-obsidian mb-1">
-                  SKU Nuevo Oficial (Requerido y Único):
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-ink-primary">
+                    SKU Oficial (Formato Shopify: MARCA3+PROD3+VAR3):
+                  </label>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const res = await ApiClient.get(
+                          `/products/next-sku?brand=${encodeURIComponent(promoteForm.brand || 'GEN')}`,
+                        );
+                        if (res?.suggestedSku) {
+                          setPromoteForm((prev) => ({ ...prev, newSku: res.suggestedSku }));
+                        }
+                      } catch {}
+                    }}
+                    className="text-[11px] font-bold text-coral-600 hover:text-coral-700 underline"
+                  >
+                    Sugerir SKU oficial
+                  </button>
+                </div>
                 <input
                   type="text"
-                  placeholder="Ej: SEM-TIN-8.11"
+                  placeholder="Ej: ING083001"
                   value={promoteForm.newSku}
-                  onChange={(e) => setPromoteForm({ ...promoteForm, newSku: e.target.value })}
-                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-mono font-bold text-obsidian outline-none focus:border-coral"
+                  onChange={(e) => setPromoteForm({ ...promoteForm, newSku: e.target.value.toUpperCase() })}
+                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-mono font-bold text-ink-primary outline-none focus:ring-2 focus:ring-coral-500"
                 />
               </div>
 
@@ -904,7 +922,7 @@ export const CatalogAdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePromoteToNewProduct}
-                className="px-4 py-2 bg-coral hover:bg-coral-dark text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-xs font-bold"
               >
                 Crear y Vincular
               </button>

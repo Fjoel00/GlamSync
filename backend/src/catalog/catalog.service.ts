@@ -22,6 +22,63 @@ export class CatalogService {
     return product;
   }
 
+  /**
+   * Sugiere el siguiente SKU canónico compatible 100% con Almeriabeauty-Shopify:
+   * Formato <MARCA3><PROD3><PRES3> (ej: ING083001, MOR045001)
+   */
+  async getNextCanonicalSku(brandRaw: string) {
+    const knownBrandCodes: Record<string, string> = {
+      'ANEA TECHLINE': 'ANE',
+      ANEA: 'ANE',
+      'BAC LIVE': 'BAC',
+      BAC: 'BAC',
+      CREATIVE: 'CRE',
+      'CREATIVE PROFESSIONAL': 'CRE',
+      FERSAN: 'FER',
+      GIUBRA: 'GIU',
+      ING: 'ING',
+      'ING PROFESSIONAL': 'ING',
+      ITALOR: 'ITA',
+      KLERAL: 'KRL',
+      KYONE: 'KYO',
+      'LIQUID GOLD': 'LGD',
+      LOVIEN: 'LOV',
+      MORFOSE: 'MOR',
+      NIKA: 'NIK',
+      OSSION: 'OSS',
+      PEPITO: 'PEP',
+      'ROVER HAIR': 'ROV',
+      YUNSEY: 'YUN',
+    };
+
+    const normalized = (brandRaw || 'GEN').trim().toUpperCase();
+    const brandCode =
+      knownBrandCodes[normalized] ||
+      normalized.replace(/[^A-Z0-9]/g, '').slice(0, 3).padEnd(3, 'X');
+
+    const existing = await this.prisma.product.findMany({
+      where: { sku: { startsWith: brandCode } },
+      select: { sku: true },
+    });
+
+    const pattern = new RegExp(`^${brandCode}(\\d{3})\\d{3}$`);
+    let maxProdNum = 0;
+    for (const row of existing) {
+      const m = row.sku.toUpperCase().match(pattern);
+      if (m) {
+        const num = parseInt(m[1], 10);
+        if (num > maxProdNum) maxProdNum = num;
+      }
+    }
+
+    const nextProdStr = String(maxProdNum + 1).padStart(3, '0');
+    return {
+      brandCode,
+      suggestedSku: `${brandCode}${nextProdStr}001`,
+      format: '<MARCA3><PROD3><VAR3>',
+    };
+  }
+
   async createProduct(data: {
     sku: string;
     name: string;

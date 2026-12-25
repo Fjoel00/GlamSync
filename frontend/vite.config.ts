@@ -10,21 +10,21 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'AlmeriaBeauty - Pedidos y Cuentas Corrientes',
-        short_name: 'AlmeriaBeauty',
+        name: 'GlamSync | Almeriabeauty',
+        short_name: 'GlamSync | Almeriabeauty',
         description: 'PWA Offline-First para gestión de notas de pedido, bonificaciones y cuentas corrientes',
-        theme_color: '#0f172a',
-        background_color: '#f8fafc',
+        theme_color: '#F5F8F7',
+        background_color: '#F5F8F7',
         display: 'standalone',
-        orientation: 'landscape',
+        orientation: 'any',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: '/icons/glamsync-minimal-192.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: 'pwa-512x512.png',
+            src: '/icons/glamsync-minimal-512.png',
             sizes: '512x512',
             type: 'image/png',
           },

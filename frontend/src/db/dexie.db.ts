@@ -82,9 +82,13 @@ export interface LocalOrder {
   idempotencyKey: string;
   tempCode: string;
   officialNumber?: string;
+  status?: 'CONFIRMED' | 'CANCELLED';
+  cancelReason?: string;
   customerId: string;
   paymentCondition: 'UNPAID_CC' | 'PAID_FULL' | 'PARTIAL_PAYMENT';
   subtotalGross: string;
+  vatRate?: string;
+  vatAmount?: string;
   totalBonifiedValue: string;
   totalAmount: string;
   paidAmount: string;

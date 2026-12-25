@@ -6,8 +6,11 @@ import Decimal from 'decimal.js';
 interface CheckoutPaymentModalProps {
   customer: LocalCustomer;
   subtotalGross: string;
+  vatRate: string;
+  vatAmount: string;
   totalBonifiedValue: string;
   totalAmount: string;
+  profitAnalysis?: React.ReactNode;
   onConfirmOrder: (data: {
     paymentCondition: 'UNPAID_CC' | 'PAID_FULL' | 'PARTIAL_PAYMENT';
     paidAmount: string;
@@ -21,8 +24,11 @@ interface CheckoutPaymentModalProps {
 export const CheckoutPaymentModal: React.FC<CheckoutPaymentModalProps> = ({
   customer,
   subtotalGross,
+  vatRate,
+  vatAmount,
   totalBonifiedValue,
   totalAmount,
+  profitAnalysis,
   onConfirmOrder,
   onClose,
 }) => {
@@ -107,14 +113,17 @@ export const CheckoutPaymentModal: React.FC<CheckoutPaymentModalProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
-          {/* Resumen de Importes */}
-          <div className="bg-canvas border border-border rounded-xl p-4 flex items-center justify-between">
+          {/* Resumen de Importes (Base + IVA 21% = Total) */}
+          <div className="bg-canvas border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-xs text-ink-secondary font-semibold block uppercase tracking-wider">
-                Total de este Albarán
+                Total Albarán (IVA {Number(vatRate).toFixed(0)}% incluido)
               </span>
               <span className="text-2xl sm:text-3xl font-black text-ink-primary font-mono tabular-nums">
                 {totalDec.toFixed(2)} €
+              </span>
+              <span className="text-[11px] text-ink-secondary font-mono block mt-0.5">
+                Base: {Number(subtotalGross).toFixed(2)} € + IVA ({Number(vatRate).toFixed(0)}%): {Number(vatAmount).toFixed(2)} €
               </span>
             </div>
             {new Decimal(totalBonifiedValue).greaterThan(0) && (
@@ -285,6 +294,8 @@ export const CheckoutPaymentModal: React.FC<CheckoutPaymentModalProps> = ({
               </div>
             </div>
           )}
+
+          {profitAnalysis}
 
           {/* Observaciones de la nota */}
           <div>

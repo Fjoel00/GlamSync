@@ -14,7 +14,14 @@
     "start:prod": "node dist/main",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seed.ts",
+    "users:provision": "ts-node prisma/create-users.ts",
+    "import:ncs-customers": "ts-node scripts/import-ncs-customers.ts",
+    "import:shopify-catalog": "ts-node scripts/import-shopify-catalog.ts",
+    "import:supplier-costs": "ts-node scripts/import-supplier-costs.ts",
+    "test:sync": "node --test -r ts-node/register tests/sync.service.test.ts",
+    "test:orders": "node --test -r ts-node/register tests/orders.service.test.ts",
+    "test": "node --test -r ts-node/register tests/sync.service.test.ts tests/orders.service.test.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

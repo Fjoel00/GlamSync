@@ -1,11 +1,10 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: almeria_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-almeria}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-almeria_secret_db}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:-almeriabeauty_db}
       TZ: Europe/Madrid
     volumes:
@@ -22,7 +21,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: almeria_backend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -30,13 +28,15 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-almeria}:${POSTGRES_PASSWORD:-almeria_secret_db}@postgres:5432/${POSTGRES_DB:-almeriabeauty_db}?schema=public
-      JWT_SECRET: ${JWT_SECRET:-SuperSecretoAlmeriaBeautyOfflineFirstJWT2026!}
+      LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-false}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-almeria}:${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}@postgres:5432/${POSTGRES_DB:-almeriabeauty_db}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Definir JWT_SECRET seguro en .env}
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
       SMTP_HOST: ${SMTP_HOST:-smtp.resend.com}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-resend}
-      SMTP_PASS: ${SMTP_PASS:-re_123456789_TuApiKeyDeResend}
+      SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-"AlmeriaBeauty <comprobantes@almeriabeauty.es>"}
       PDF_STORAGE_PATH: /app/storage/pdfs
     volumes:
@@ -50,7 +50,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: /api/v1
-    container_name: almeria_frontend_builder
+        VITE_SHOW_DEMO_LOGIN: ${VITE_SHOW_DEMO_LOGIN:-false}
     restart: unless-stopped
     volumes:
       - frontend_dist:/srv/frontend
@@ -59,15 +59,15 @@ services:
 
   caddy:
     image: caddy:2.8-alpine
-    container_name: almeria_caddy
     restart: unless-stopped
     depends_on:
       - backend
       - frontend
     ports:
-      - "8080:80"
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
     environment:
-      DOMAIN_NAME: ${DOMAIN_NAME:-localhost}
+      CADDY_ADDRESS: ${CADDY_ADDRESS:-:80}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - frontend_dist:/srv/frontend:ro
@@ -78,7 +78,6 @@ services:
 
   db-backup:
     image: postgres:16-alpine
-    container_name: almeria_db_backup
     restart: unless-stopped
     depends_on:
       postgres:
@@ -86,7 +85,7 @@ services:
     environment:
       PGHOST: postgres
       PGUSER: ${POSTGRES_USER:-almeria}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-almeria_secret_db}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}
       PGDATABASE: ${POSTGRES_DB:-almeriabeauty_db}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       TZ: Europe/Madrid

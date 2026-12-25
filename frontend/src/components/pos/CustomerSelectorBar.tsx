@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, LocalCustomer } from '../../db/dexie.db';
 import { useCartStore } from '../../store/cart.store';
-import { Search, UserCheck, AlertTriangle, ShieldCheck, ChevronDown, BookOpen, MapPin } from 'lucide-react';
+import { Search, UserCheck, AlertTriangle, ShieldCheck, ChevronDown, BookOpen } from 'lucide-react';
 import Decimal from 'decimal.js';
+import { getCustomerCompleteness } from '../../utils/customer-completeness';
 
 interface CustomerSelectorBarProps {
   onOpenLedger: (customerId: string) => void;
@@ -17,6 +18,7 @@ export const CustomerSelectorBar: React.FC<CustomerSelectorBarProps> = ({ onOpen
   const customers = useLiveQuery(() => db.customers.toArray(), [], []);
 
   const selectedCustomer = customers?.find((c) => c.id === selectedCustomerId);
+  const selectedCompleteness = selectedCustomer ? getCustomerCompleteness(selectedCustomer) : null;
 
   // Calcular saldo optimista actual: server + delta local
   const currentTotalDebt = selectedCustomer
@@ -127,9 +129,18 @@ export const CustomerSelectorBar: React.FC<CustomerSelectorBarProps> = ({ onOpen
         )}
       </div>
 
-      {/* Alerta de Deuda y Estado de Cuenta Corriente */}
+      {/* Alerta de Deuda, Datos Faltantes y Estado de Cuenta Corriente */}
       {selectedCustomer && (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          {selectedCompleteness && selectedCompleteness.isIncomplete && (
+            <div
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[11px] font-bold"
+              title="Datos pendientes de completar en la ficha del salón"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span>Falta: {selectedCompleteness.missing.map((m) => m.label.replace('Sin ', '')).join(', ')}</span>
+            </div>
+          )}
           <div
             className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${
               exceedsLimit

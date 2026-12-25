@@ -37,3 +37,12 @@ postgres_data/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Exportaciones comerciales y datos personales locales
+/lalm2d1.csv
+/lcli1.csv
+/LISTA_CLIENTES.TXT
+/PV_001795.pdf
+
+# Tarifas y conciliaciones comerciales privadas
+/datos-privados/

@@ -86,6 +86,12 @@ export class CreateOrderDto {
   @IsNotEmpty()
   subtotalGross: number | string;
 
+  @IsOptional()
+  vatRate?: number | string;
+
+  @IsOptional()
+  vatAmount?: number | string;
+
   @IsNotEmpty()
   totalBonifiedValue: number | string;
 

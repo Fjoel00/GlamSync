@@ -1,5 +1,21 @@
-:80 {
+{$CADDY_ADDRESS::80} {
     encode zstd gzip
+
+    # Cabeceras de seguridad globales y bloqueo total de indexación en buscadores
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        X-Robots-Tag "noindex, nofollow, noarchive"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+    }
+
+    # Bloquear bots de búsqueda explícitamente
+    handle /robots.txt {
+        header Content-Type "text/plain; charset=utf-8"
+        respond "User-agent: *\nDisallow: /\n" 200
+    }
 
     # API Reverse Proxy hacia NestJS
     handle /api/* {
@@ -12,7 +28,7 @@
 
         # El Service Worker y el manifest NUNCA deben cachearse de forma agresiva
         @pwa_meta {
-            path /sw.js /workbox-*.js /manifest.webmanifest /registerSW.js /index.html
+            path /sw.js /workbox-*.js /manifest.webmanifest /manifest.json /registerSW.js /index.html
         }
         header @pwa_meta Cache-Control "no-cache, no-store, must-revalidate"
 

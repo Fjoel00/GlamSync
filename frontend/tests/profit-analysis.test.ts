@@ -1,0 +1,15 @@
+import { strict as assert } from 'node:assert';
+import { calculateProfit, CostMap } from '../src/components/pos/ProfitAnalysis';
+import { CartItem } from '../src/store/cart.store';
+const item = (quantity: number, total: string, bonus = false): CartItem => ({cartItemId: String(quantity) + total, productSku:'A',productName:'Producto', quantity, esBonificado:bonus, referenceUnitPrice:'11.50',unitPrice:bonus?'0':'11.50',lineTotal:total});
+const offers: CostMap = { A: [{ amount:'4',source:'Tarifa' },{ amount:'3',source:'Factura' }] };
+let result=calculateProfit([item(1,'11.50')],offers);
+assert.equal(result.profit.toFixed(2),'8.50');
+assert.equal(result.margin?.toFixed(1),'73.9');
+result=calculateProfit([item(3,'34.50'),item(3,'0',true)],offers);
+assert.equal(result.cost.toFixed(2),'18.00');
+assert.equal(result.profit.toFixed(2),'16.50');
+assert.equal(result.margin?.toFixed(1),'47.8');
+assert.equal(calculateProfit([item(1,'11.50')],{}).missing,1);
+assert.equal(calculateProfit([item(1,'0',true)],offers).margin,null);
+console.log('Rentabilidad: cálculos y costes pendientes verificados.');

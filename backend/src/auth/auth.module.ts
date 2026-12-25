@@ -4,13 +4,16 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
+import { getJwtSecret } from '../common/utils/jwt-secret.util';
 
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'SuperSecretoAlmeriaBeautyOfflineFirstJWT2026!',
-      signOptions: { expiresIn: '30d' }, // 30 días para no cortar sesiones offline
+    JwtModule.registerAsync({
+      useFactory: () => ({
+        secret: getJwtSecret(),
+        signOptions: { expiresIn: '30d' }, // 30 días para operativa offline en tablet
+      }),
     }),
   ],
   providers: [AuthService, JwtStrategy],

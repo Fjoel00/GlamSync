@@ -19,6 +19,8 @@ export class LocalOrderRepository {
     customerId: string;
     paymentCondition: 'UNPAID_CC' | 'PAID_FULL' | 'PARTIAL_PAYMENT';
     subtotalGross: string;
+    vatRate?: string;
+    vatAmount?: string;
     totalBonifiedValue: string;
     totalAmount: string;
     paidAmount: string;
@@ -111,13 +113,22 @@ export class LocalOrderRepository {
       });
 
       // 3. Crear LocalOrder
+      const vatRateStr = new Decimal(params.vatRate ?? '21.00').toFixed(2);
+      const vatAmountStr =
+        params.vatAmount !== undefined
+          ? new Decimal(params.vatAmount).toFixed(2)
+          : new Decimal(params.subtotalGross).times(vatRateStr).dividedBy(100).toDecimalPlaces(2).toFixed(2);
+
       const localOrder: LocalOrder = {
         id: orderId,
         idempotencyKey,
         tempCode,
+        status: 'CONFIRMED',
         customerId: params.customerId,
         paymentCondition: params.paymentCondition,
         subtotalGross: new Decimal(params.subtotalGross).toFixed(2),
+        vatRate: vatRateStr,
+        vatAmount: vatAmountStr,
         totalBonifiedValue: new Decimal(params.totalBonifiedValue).toFixed(2),
         totalAmount: totalDec.toFixed(2),
         paidAmount: paidDec.toFixed(2),
@@ -141,6 +152,8 @@ export class LocalOrderRepository {
         customerId: params.customerId,
         paymentCondition: params.paymentCondition,
         subtotalGross: localOrder.subtotalGross,
+        vatRate: localOrder.vatRate,
+        vatAmount: localOrder.vatAmount,
         totalBonifiedValue: localOrder.totalBonifiedValue,
         totalAmount: localOrder.totalAmount,
         paidAmount: localOrder.paidAmount,

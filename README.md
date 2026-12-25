@@ -6,7 +6,7 @@ Sistema ERP/POS ligero optimizado para **tablets**, diseñado bajo una arquitect
 
 ## 🚀 Despliegue Rápido con Docker
 
-El proyecto está 100% dockerizado y listo para ejecutar en desarrollo local o producción:
+El proyecto incluye una configuración Docker para pruebas locales. Todavía se deben revisar la seguridad, los respaldos y los flujos de pedidos y cobros antes de usar datos reales o desplegarlo en producción.
 
 ```bash
 # 1. Levantar todos los servicios con build automático
@@ -17,11 +17,13 @@ Una vez levantado:
 * **Aplicación Web / PWA:** [http://localhost:8080](http://localhost:8080)
 * **API REST Backend:** `http://localhost:8080/api/v1`
 
+Por defecto no se cargan usuarios ni productos de demostración. Para explorar la aplicación con una base de datos exclusivamente de prueba, se puede habilitar `LOAD_DEMO_DATA=true` en un archivo `.env` local antes de iniciar los servicios. El script de demostración actualiza productos y promociones existentes: nunca lo habilites en una base con datos reales. Tras la carga inicial, vuelve a establecer `LOAD_DEMO_DATA=false` y reinicia el backend.
+
 ---
 
-## 👥 Credenciales de Acceso (Pre-cargadas en el Seed)
+## 👥 Credenciales de demostración
 
-El sistema incluye botones de **Acceso Rápido Demo** en la pantalla de inicio de sesión:
+Estas cuentas solo se crean cuando se habilita explícitamente la carga de datos de demostración. Son públicas y no deben usarse para datos reales ni en producción. El sistema incluye botones de **Acceso Rápido Demo** en la pantalla de inicio de sesión:
 
 | Rol | Usuario / Email | Contraseña | Prefijo Terminal | Propósito |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,7 +35,7 @@ El sistema incluye botones de **Acceso Rápido Demo** en la pantalla de inicio d
 
 ## 📱 Características Principales y Flujo de Uso
 
-### 1. Resiliencia Offline-First (100% Funcional sin Internet)
+### 1. Sincronización sin conexión (pendiente de validación integral)
 * El catálogo de productos, promociones, saldos de clientes y cuentas corrientes se almacenan localmente en la tablet mediante **IndexedDB (Dexie.js v4)**.
 * Si la tablet pierde cobertura en el salón o en la calle, el vendedor puede seguir creando notas de pedido y registrando cobros sin interrupción.
 * Al confirmar una nota offline:

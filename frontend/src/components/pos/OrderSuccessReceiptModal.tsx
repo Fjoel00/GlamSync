@@ -28,22 +28,24 @@ export const OrderSuccessReceiptModal: React.FC<OrderSuccessReceiptModalProps> =
     }
   };
 
+  const hasPhone = Boolean(customer.phoneWhatsapp && customer.phoneWhatsapp.trim());
+
   const handleWhatsApp = () => {
     if (liveOrder.whatsappClickToChatUrl) {
       window.open(liveOrder.whatsappClickToChatUrl, '_blank');
     } else {
-      // Mensaje estructurado de contingencia offline con enlace directo al albarán
       const phone = (customer.phoneWhatsapp || '').replace(/\D/g, '');
       const cleanPhone = phone.length === 9 ? `34${phone}` : phone;
       const text = encodeURIComponent(
-        `Hola *${customer.businessName}*, te adjuntamos el detalle de tu Albarán de entrega de *AlmeriaBeauty* (Ref: ${liveOrder.officialNumber || liveOrder.tempCode}).\n\n` +
+        `Hola *${customer.businessName}*, te enviamos la Nota de Pedido *${liveOrder.officialNumber || liveOrder.tempCode}* de *AlmeriaBeauty*.\n\n` +
+          `🧾 *Base Imponible:* ${Number(liveOrder.subtotalGross).toFixed(2)} € + *IVA (${Number(liveOrder.vatRate ?? 21).toFixed(0)}%):* ${Number(liveOrder.vatAmount ?? 0).toFixed(2)} €\n` +
           `📦 *Total Albarán:* ${Number(liveOrder.totalAmount).toFixed(2)} €\n` +
           `💶 *Entregado en mano:* ${Number(liveOrder.paidAmount).toFixed(2)} €\n` +
           `📊 *Saldo en Cuenta Corriente:* ${Number(liveOrder.customerResultingBalance).toFixed(2)} €\n\n` +
           `_AlmeriaBeauty • Roquetas de Mar, Almería_\n` +
           `¡Muchas gracias por su confianza!`,
       );
-      window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+      window.open(cleanPhone ? `https://wa.me/${cleanPhone}?text=${text}` : `https://api.whatsapp.com/send?text=${text}`, '_blank');
     }
   };
 
@@ -78,7 +80,13 @@ export const OrderSuccessReceiptModal: React.FC<OrderSuccessReceiptModalProps> =
             <strong className="text-ink-primary">{customer.businessName}</strong>
           </div>
           <div className="flex justify-between text-ink-secondary">
-            <span>Total Albarán:</span>
+            <span>Base Imponible + IVA ({Number(liveOrder.vatRate ?? 21).toFixed(0)}%):</span>
+            <span className="font-mono font-semibold text-ink-primary tabular-nums">
+              {Number(liveOrder.subtotalGross).toFixed(2)} € + {Number(liveOrder.vatAmount ?? 0).toFixed(2)} €
+            </span>
+          </div>
+          <div className="flex justify-between text-ink-secondary">
+            <span>Total Albarán (IVA incl.):</span>
             <span className="font-mono font-bold text-ink-primary tabular-nums">
               {Number(liveOrder.totalAmount).toFixed(2)} €
             </span>
@@ -115,7 +123,7 @@ export const OrderSuccessReceiptModal: React.FC<OrderSuccessReceiptModalProps> =
             className="w-full h-12 bg-safe hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2"
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Enviar Albarán por WhatsApp</span>
+            <span>{hasPhone ? `Enviar por WhatsApp (${customer.phoneWhatsapp})` : 'Compartir por WhatsApp (elegir contacto)'}</span>
           </button>
 
           <button

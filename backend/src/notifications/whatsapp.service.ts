@@ -7,6 +7,8 @@ export class WhatsappService {
     phoneWhatsapp?: string;
     businessName: string;
     officialNumber: string;
+    subtotalGross?: string | number;
+    vatAmount?: string | number;
     totalAmount: string | number;
     paidAmount: string | number;
     customerResultingBalance: string | number;
@@ -15,12 +17,18 @@ export class WhatsappService {
     const rawPhone = (params.phoneWhatsapp || '').replace(/\D/g, '');
     const cleanPhone = rawPhone.length === 9 ? `34${rawPhone}` : rawPhone; // Default España 34 si viene 9 dígitos
 
+    const baseLine =
+      params.subtotalGross !== undefined && params.vatAmount !== undefined
+        ? `🧾 *Base Imponible:* ${CurrencyUtil.formatEUR(params.subtotalGross)} + *IVA (21%):* ${CurrencyUtil.formatEUR(params.vatAmount)}\n`
+        : '';
+
     const message =
-      `Hola *${params.businessName}*, te adjuntamos el comprobante del Albarán *${params.officialNumber}* emitido por *AlmeriaBeauty*.\n\n` +
-      `📦 *Total Albarán:* ${CurrencyUtil.formatEUR(params.totalAmount)}\n` +
+      `Hola *${params.businessName}*, te enviamos la Nota de Pedido *${params.officialNumber}* de *AlmeriaBeauty*.\n\n` +
+      baseLine +
+      `📦 *Total Albarán (IVA incl.):* ${CurrencyUtil.formatEUR(params.totalAmount)}\n` +
       `💶 *Entregado en mano:* ${CurrencyUtil.formatEUR(params.paidAmount)}\n` +
       `📊 *Saldo Actual en Cuenta Corriente:* ${CurrencyUtil.formatEUR(params.customerResultingBalance)}\n\n` +
-      `📄 *Descarga y visualiza tu albarán en PDF aquí:*\n${params.publicPdfUrl}\n\n` +
+      `📄 *Ver o descargar PDF aquí:*\n${params.publicPdfUrl}\n\n` +
       `_AlmeriaBeauty • Avda. Sabinar, 358 • Roquetas de Mar, Almería_\n` +
       `¡Muchas gracias por su confianza!`;
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuthStore } from '../store/auth.store';
 import { ApiClient } from '../services/api.client';
 import { SyncManager } from '../sync/sync-manager';
-import { LogIn, Sparkles, User, ShieldAlert } from 'lucide-react';
+import { LogIn, Sparkles, User, ShieldAlert, ChevronDown } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const { setSession } = useAuthStore();
@@ -42,20 +42,15 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-obsidian flex items-center justify-center p-4">
-      <div className="bg-surface rounded-2xl shadow-floating max-w-md w-full p-8 border border-border animate-in fade-in zoom-in-95 duration-200">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+      <div className="bg-surface rounded-3xl shadow-floating max-w-md w-full p-7 sm:p-9 border border-border animate-in fade-in zoom-in-95 duration-200">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-gradient-to-br from-coral-500 to-coral-700 rounded-2xl flex items-center justify-center font-black text-white text-2xl mx-auto mb-3 shadow-sm">
-            AB
-          </div>
+          <img src="/icons/glamsync-minimal-512.png" alt="" className="h-20 w-20 rounded-2xl bg-obsidian object-cover mx-auto mb-4 shadow-sm" />
           <div className="flex items-center justify-center gap-2">
-            <h1 className="text-2xl font-black text-ink-primary tracking-tight">ALMERIABEAUTY</h1>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-coral-50 text-coral-600 font-bold border border-coral-200">
-              2.0
-            </span>
+            <h1 className="text-3xl font-extrabold text-ink-primary tracking-tight">Glam<span className="text-coral-600">Sync</span></h1>
           </div>
-          <p className="text-xs text-ink-secondary font-medium mt-1">
-            Terminal POS Profesional Offline-First • Almería & Roquetas
+          <p className="text-sm text-ink-secondary font-medium mt-2">
+            El espacio de trabajo de Almeriabeauty.
           </p>
         </div>
 
@@ -69,7 +64,7 @@ export const LoginPage: React.FC = () => {
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-ink-primary uppercase tracking-wider mb-1.5">
-              Correo Electrónico:
+              Correo electrónico
             </label>
             <input
               type="email"
@@ -83,7 +78,7 @@ export const LoginPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-bold text-ink-primary uppercase tracking-wider mb-1.5">
-              Contraseña:
+              Contraseña
             </label>
             <input
               type="password"
@@ -101,41 +96,43 @@ export const LoginPage: React.FC = () => {
             className="w-full h-12 bg-coral-500 hover:bg-coral-600 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
           >
             <LogIn className="w-4 h-4" />
-            <span>{isLoading ? 'Iniciando...' : 'INICIAR SESIÓN'}</span>
+            <span>{isLoading ? 'Iniciando...' : 'Iniciar sesión'}</span>
           </button>
         </form>
 
-        {/* Acceso Rápido para Pruebas en Salón / Tablet */}
-        <div className="mt-8 pt-6 border-t border-border">
-          <p className="text-[11px] font-bold text-ink-muted uppercase tracking-wider text-center mb-3">
-            Acceso Rápido para Salón / Agente:
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => loginWithDemo('vendedor1@almeriabeauty.es', 'Vendedor123!')}
-              className="p-3 bg-canvas hover:bg-surface-muted active:scale-95 text-ink-primary rounded-xl text-xs font-bold text-left transition flex items-center gap-2.5 border border-border"
-            >
-              <User className="w-4 h-4 text-coral-500 shrink-0" />
-              <div>
-                <span className="block leading-tight font-black">Agente 76</span>
-                <span className="text-[10px] text-ink-secondary">Camilo (Roquetas)</span>
-              </div>
-            </button>
+        {/* Acceso Rápido Demo: SOLO visible cuando VITE_SHOW_DEMO_LOGIN=true (desactivado en producción) */}
+        {import.meta.env.VITE_SHOW_DEMO_LOGIN === 'true' && (
+          <details className="group mt-7 border-t border-border pt-4">
+            <summary className="flex cursor-pointer items-center justify-between rounded-lg px-1 py-1 text-xs font-semibold text-ink-secondary hover:text-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500">
+              Accesos de prueba <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+            </summary>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => loginWithDemo('vendedor1@almeriabeauty.es', 'Vendedor123!')}
+                className="p-3 bg-canvas hover:bg-surface-muted active:scale-95 text-ink-primary rounded-xl text-xs font-bold text-left transition flex items-center gap-2.5 border border-border"
+              >
+                <User className="w-4 h-4 text-coral-500 shrink-0" />
+                <div>
+                  <span className="block leading-tight font-black">Agente 76</span>
+                  <span className="text-[10px] text-ink-secondary">Vendedor Demo</span>
+                </div>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => loginWithDemo('admin@almeriabeauty.es', 'Admin123!')}
-              className="p-3 bg-canvas hover:bg-surface-muted active:scale-95 text-ink-primary rounded-xl text-xs font-bold text-left transition flex items-center gap-2.5 border border-border"
-            >
-              <Sparkles className="w-4 h-4 text-coral-500 shrink-0" />
-              <div>
-                <span className="block leading-tight font-black">Administración</span>
-                <span className="text-[10px] text-ink-secondary">Gestor Central</span>
-              </div>
-            </button>
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => loginWithDemo('admin@almeriabeauty.es', 'Admin123!')}
+                className="p-3 bg-canvas hover:bg-surface-muted active:scale-95 text-ink-primary rounded-xl text-xs font-bold text-left transition flex items-center gap-2.5 border border-border"
+              >
+                <Sparkles className="w-4 h-4 text-coral-500 shrink-0" />
+                <div>
+                  <span className="block leading-tight font-black">Administración</span>
+                  <span className="text-[10px] text-ink-secondary">Gestor Central</span>
+                </div>
+              </button>
+            </div>
+          </details>
+        )}
       </div>
     </div>
   );
