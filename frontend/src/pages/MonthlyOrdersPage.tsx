@@ -5,6 +5,7 @@ import { ApiClient } from '../services/api.client';
 import { OfflinePdfService } from '../services/offline-pdf.service';
 import { SyncManager } from '../sync/sync-manager';
 import { EditOrderModal } from '../components/orders/EditOrderModal';
+import { WarehousePickingModal } from '../components/orders/WarehousePickingModal';
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,6 +19,7 @@ import {
   XCircle,
   Clock,
   AlertTriangle,
+  Truck,
   X,
 } from 'lucide-react';
 
@@ -50,6 +52,7 @@ export const MonthlyOrdersPage: React.FC<MonthlyOrdersPageProps> = () => {
   const [error, setError] = useState<string | null>(null);
 
   const [editingOrder, setEditingOrder] = useState<any | null>(null);
+  const [isPickingOpen, setIsPickingOpen] = useState(false);
   const [cancellingOrder, setCancellingOrder] = useState<any | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [isCancelling, setIsCancelling] = useState(false);
@@ -207,6 +210,16 @@ export const MonthlyOrdersPage: React.FC<MonthlyOrdersPageProps> = () => {
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsPickingOpen(true)}
+            className="h-10 px-3.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95"
+            title="Ver total físico de productos a preparar para la ruta"
+          >
+            <Truck className="w-4 h-4" />
+            <span>Hoja de Carga</span>
+          </button>
 
           <button
             type="button"
@@ -464,6 +477,15 @@ export const MonthlyOrdersPage: React.FC<MonthlyOrdersPageProps> = () => {
           })
         )}
       </div>
+
+      {/* Modal Hoja de Carga / Picking para preparación de ruta */}
+      {isPickingOpen && (
+        <WarehousePickingModal
+          monthLabel={formatMonthLabel(month)}
+          orders={mergedOrders}
+          onClose={() => setIsPickingOpen(false)}
+        />
+      )}
 
       {/* Modal Edición Directa */}
       {editingOrder && (

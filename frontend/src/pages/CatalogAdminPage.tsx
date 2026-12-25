@@ -18,9 +18,11 @@ import {
   Filter,
   Layers,
   Sparkles,
+  Wallet,
 } from 'lucide-react';
+import { SupplierCostsTab } from '../components/catalog/SupplierCostsTab';
 
-type TabType = 'reviews' | 'bulk_prices' | 'products';
+type TabType = 'reviews' | 'bulk_prices' | 'products' | 'costs';
 
 export const CatalogAdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('reviews');
@@ -219,25 +221,25 @@ export const CatalogAdminPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col bg-canvas overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6">
       {/* Cabecera Principal SeMF */}
-      <div className="bg-surface p-5 md:p-6 rounded-2xl border border-border shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-5 md:p-6 rounded-2xl border border-border shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-obsidian text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Package className="w-6 h-6 text-coral" />
+          <div className="w-12 h-12 rounded-xl bg-ink-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Package className="w-6 h-6 text-coral-600" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-muted font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted font-bold">
                 Administración de Productos
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-coral"></span>
-              <span className="text-[10px] font-mono text-coral font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-coral-500"></span>
+              <span className="text-[10px] font-mono text-coral-600 font-bold">
                 {products.length} SKUs Registrados
               </span>
             </div>
-            <h1 className="text-xl md:text-2xl font-black text-obsidian tracking-tight">
+            <h1 className="text-xl md:text-2xl font-black text-ink-primary tracking-tight">
               Catálogo, Cuarentena y Precios
             </h1>
-            <p className="text-xs text-muted max-w-xl mt-0.5">
+            <p className="text-xs text-ink-muted max-w-xl mt-0.5">
               Gestión centralizada del catálogo maestro, homologación de artículos fuera de lista cargados en la tablet y tarifas de venta.
             </p>
           </div>
@@ -247,29 +249,29 @@ export const CatalogAdminPage: React.FC = () => {
           <button
             onClick={fetchData}
             disabled={isLoading}
-            className="p-2.5 text-muted hover:text-obsidian bg-canvas hover:bg-slate-200 border border-border rounded-xl transition flex items-center gap-2 text-xs font-bold"
+            className="p-2.5 text-ink-muted hover:text-ink-primary bg-canvas hover:bg-slate-200 border border-border rounded-xl transition flex items-center gap-2 text-xs font-bold"
             title="Recargar datos"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-coral' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-coral-600' : ''}`} />
             <span className="hidden sm:inline">Actualizar</span>
           </button>
         </div>
       </div>
 
       {/* Selector de Pestañas (SeMF Pill Tabs) */}
-      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-border shadow-soft overflow-x-auto">
+      <div className="flex items-center gap-2 bg-surface p-1.5 rounded-2xl border border-border shadow-card overflow-x-auto">
         <button
           onClick={() => setActiveTab('reviews')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
             activeTab === 'reviews'
-              ? 'bg-obsidian text-white shadow-sm'
-              : 'text-muted hover:text-obsidian hover:bg-canvas'
+              ? 'bg-ink-primary text-white shadow-sm'
+              : 'text-ink-muted hover:text-ink-primary hover:bg-canvas'
           }`}
         >
-          <AlertTriangle className={`w-4 h-4 ${activeTab === 'reviews' ? 'text-coral' : 'text-amber-500'}`} />
+          <AlertTriangle className={`w-4 h-4 ${activeTab === 'reviews' ? 'text-coral-600' : 'text-amber-500'}`} />
           <span>Cola de Cuarentena</span>
           {reviews.filter((r) => r.status === 'PENDING_REVIEW').length > 0 && (
-            <span className="bg-coral text-white text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
+            <span className="bg-coral-500 text-white text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
               {reviews.filter((r) => r.status === 'PENDING_REVIEW').length}
             </span>
           )}
@@ -279,11 +281,11 @@ export const CatalogAdminPage: React.FC = () => {
           onClick={() => setActiveTab('bulk_prices')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
             activeTab === 'bulk_prices'
-              ? 'bg-obsidian text-white shadow-sm'
-              : 'text-muted hover:text-obsidian hover:bg-canvas'
+              ? 'bg-ink-primary text-white shadow-sm'
+              : 'text-ink-muted hover:text-ink-primary hover:bg-canvas'
           }`}
         >
-          <SlidersHorizontal className="w-4 h-4 text-coral" />
+          <SlidersHorizontal className="w-4 h-4 text-coral-600" />
           <span>Actualización Masiva de Precios</span>
         </button>
 
@@ -291,34 +293,49 @@ export const CatalogAdminPage: React.FC = () => {
           onClick={() => setActiveTab('products')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
             activeTab === 'products'
-              ? 'bg-obsidian text-white shadow-sm'
-              : 'text-muted hover:text-obsidian hover:bg-canvas'
+              ? 'bg-ink-primary text-white shadow-sm'
+              : 'text-ink-secondary hover:text-ink-primary hover:bg-canvas'
           }`}
         >
-          <Layers className="w-4 h-4 text-coral" />
+          <Layers className="w-4 h-4 text-coral-500" />
           <span>Maestro de Catálogo ({products.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('costs')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+            activeTab === 'costs'
+              ? 'bg-ink-primary text-white shadow-sm'
+              : 'text-ink-secondary hover:text-ink-primary hover:bg-canvas'
+          }`}
+        >
+          <Wallet className="w-4 h-4 text-coral-500" />
+          <span>Costes de Proveedor</span>
         </button>
       </div>
 
+      {/* PESTAÑA 4: COSTES DE PROVEEDOR (SOLO ADMIN) */}
+      {activeTab === 'costs' && <SupplierCostsTab products={products} />}
+
       {/* PESTAÑA 1: COLA DE CUARENTENA */}
       {activeTab === 'reviews' && (
-        <div className="bg-surface rounded-2xl border border-border shadow-soft overflow-hidden flex flex-col space-y-4 p-5">
+        <div className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden flex flex-col space-y-4 p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
             <div>
-              <h2 className="text-base font-bold text-obsidian tracking-tight">
+              <h2 className="text-base font-bold text-ink-primary tracking-tight">
                 Artículos Cargados Fuera de Catálogo
               </h2>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-ink-muted">
                 Mercadería escrita manualmente por el vendedor en la calle. Requiere validación comercial antes de ser homologada.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted font-bold">Filtrar estado:</span>
+              <span className="text-xs text-ink-muted font-bold">Filtrar estado:</span>
               <select
                 value={reviewStatusFilter}
                 onChange={(e: any) => setReviewStatusFilter(e.target.value)}
-                className="bg-canvas border border-border rounded-xl px-3 py-1.5 text-xs font-bold text-obsidian outline-none"
+                className="bg-canvas border border-border rounded-xl px-3 py-1.5 text-xs font-bold text-ink-primary outline-none"
               >
                 <option value="PENDING_REVIEW">Pendientes de Revisión</option>
                 <option value="APPROVED_MAPPED">Mapeados / Aprobados</option>
@@ -329,16 +346,16 @@ export const CatalogAdminPage: React.FC = () => {
           </div>
 
           {filteredReviews.length === 0 ? (
-            <div className="py-16 text-center text-muted">
+            <div className="py-16 text-center text-ink-muted">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2 opacity-80" />
-              <p className="text-sm font-bold text-obsidian">No hay artículos en cuarentena</p>
-              <p className="text-xs text-muted">Todos los productos vendidos corresponden al catálogo oficial.</p>
+              <p className="text-sm font-bold text-ink-primary">No hay artículos en cuarentena</p>
+              <p className="text-xs text-ink-muted">Todos los productos vendidos corresponden al catálogo oficial.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-canvas text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border">
+                  <tr className="bg-canvas text-[11px] font-bold text-ink-muted uppercase tracking-wider border-b border-border">
                     <th className="py-3 px-4">Fecha / Estado</th>
                     <th className="py-3 px-4">Marca Sugerida</th>
                     <th className="py-3 px-4">Concepto / Nombre Escrito</th>
@@ -368,15 +385,15 @@ export const CatalogAdminPage: React.FC = () => {
                               ? 'HOMOLOGADO'
                               : 'DESESTIMADO'}
                           </span>
-                          <span className="text-[11px] text-muted block font-mono">
+                          <span className="text-[11px] text-ink-muted block font-mono">
                             {new Date(rev.createdAt).toLocaleDateString('es-ES')}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-obsidian uppercase">
+                        <td className="py-3.5 px-4 font-bold text-ink-primary uppercase">
                           {rev.requestedBrand || rev.customBrandHint || 'SIN MARCA'}
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="font-bold text-obsidian text-sm block">
+                          <span className="font-bold text-ink-primary text-sm block">
                             {rev.requestedName || rev.rawDescription}
                           </span>
                           {rev.resolutionNotes && (
@@ -385,7 +402,7 @@ export const CatalogAdminPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono font-bold text-obsidian">
+                        <td className="py-3.5 px-4 text-right font-mono font-bold text-ink-primary">
                           {rev.quantity || rev.soldQuantity || 1}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-black text-emerald-700">
@@ -403,7 +420,7 @@ export const CatalogAdminPage: React.FC = () => {
                                   setSelectedReviewForMap(rev);
                                   setTargetProductId('');
                                 }}
-                                className="px-3 py-1.5 bg-obsidian hover:bg-coral text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                                className="px-3 py-1.5 bg-ink-primary hover:bg-coral-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-sm"
                                 title="Vincular a un producto ya existente en el catálogo"
                               >
                                 <ArrowRight className="w-3.5 h-3.5" />
@@ -421,7 +438,7 @@ export const CatalogAdminPage: React.FC = () => {
                                     basePrice: (rev.soldPrice || rev.declaredUnitPrice || '').toString(),
                                   });
                                 }}
-                                className="px-3 py-1.5 bg-coral/10 hover:bg-coral text-coral hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-1"
+                                className="px-3 py-1.5 bg-coral-50 hover:bg-coral-500 text-coral-600 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-1"
                                 title="Crear un nuevo producto oficial a partir de este ítem"
                               >
                                 <PlusCircle className="w-3.5 h-3.5" />
@@ -430,14 +447,14 @@ export const CatalogAdminPage: React.FC = () => {
 
                               <button
                                 onClick={() => handleDismissReview(rev.id)}
-                                className="px-2.5 py-1.5 text-muted hover:text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition"
+                                className="px-2.5 py-1.5 text-ink-muted hover:text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition"
                                 title="Desestimar ítem (quedará archivado)"
                               >
                                 Desestimar
                               </button>
                             </div>
                           ) : (
-                            <span className="text-xs text-muted font-mono italic">Resuelto</span>
+                            <span className="text-xs text-ink-muted font-mono italic">Resuelto</span>
                           )}
                         </td>
                       </tr>
@@ -452,12 +469,12 @@ export const CatalogAdminPage: React.FC = () => {
 
       {/* PESTAÑA 2: ACTUALIZACIÓN MASIVA DE PRECIOS */}
       {activeTab === 'bulk_prices' && (
-        <div className="bg-surface rounded-2xl border border-border shadow-soft p-6 max-w-3xl space-y-6">
+        <div className="bg-surface rounded-2xl border border-border shadow-card p-6 max-w-3xl space-y-6">
           <div className="border-b border-border pb-4">
-            <h2 className="text-lg font-black text-obsidian tracking-tight">
+            <h2 className="text-lg font-black text-ink-primary tracking-tight">
               Actualizador Masivo de Tarifas
             </h2>
-            <p className="text-xs text-muted mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Modifica precios de forma agrupada por Marca, Línea o Familia. Los cambios se sincronizarán en tiempo real con las tablets de los comerciales.
             </p>
           </div>
@@ -479,13 +496,13 @@ export const CatalogAdminPage: React.FC = () => {
           <form onSubmit={handleBulkSubmit} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-obsidian mb-1">
+                <label className="block text-xs font-bold text-ink-primary mb-1">
                   1. Filtrar por Marca:
                 </label>
                 <select
                   value={bulkCriteria.brand}
                   onChange={(e) => setBulkCriteria({ ...bulkCriteria, brand: e.target.value })}
-                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-obsidian outline-none focus:border-coral transition"
+                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-ink-primary outline-none focus:border-coral-500 transition"
                 >
                   <option value="">Todas las Marcas</option>
                   {uniqueBrands.map((b) => (
@@ -497,7 +514,7 @@ export const CatalogAdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-obsidian mb-1">
+                <label className="block text-xs font-bold text-ink-primary mb-1">
                   Filtrar por Familia / Categoría (Opcional):
                 </label>
                 <input
@@ -505,35 +522,35 @@ export const CatalogAdminPage: React.FC = () => {
                   placeholder="Ej: Tinte Permanente, Oxigenada, etc."
                   value={bulkCriteria.familyName}
                   onChange={(e) => setBulkCriteria({ ...bulkCriteria, familyName: e.target.value })}
-                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-medium text-obsidian outline-none focus:border-coral transition"
+                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-medium text-ink-primary outline-none focus:border-coral-500 transition"
                 />
               </div>
             </div>
 
             <div className="p-4 bg-canvas rounded-2xl border border-border space-y-3">
-              <label className="block text-xs font-bold text-obsidian">
+              <label className="block text-xs font-bold text-ink-primary">
                 2. Tipo de Ajuste de Precio:
               </label>
 
               <div className="flex gap-4">
-                <label className="flex items-center gap-2 text-xs font-bold text-obsidian cursor-pointer">
+                <label className="flex items-center gap-2 text-xs font-bold text-ink-primary cursor-pointer">
                   <input
                     type="radio"
                     name="bulkMode"
                     checked={bulkCriteria.mode === 'fixed'}
                     onChange={() => setBulkCriteria({ ...bulkCriteria, mode: 'fixed' })}
-                    className="accent-coral"
+                    className="accent-coral-500"
                   />
                   <span>Precio Fijo Nuevo (€)</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs font-bold text-obsidian cursor-pointer">
+                <label className="flex items-center gap-2 text-xs font-bold text-ink-primary cursor-pointer">
                   <input
                     type="radio"
                     name="bulkMode"
                     checked={bulkCriteria.mode === 'percentage'}
                     onChange={() => setBulkCriteria({ ...bulkCriteria, mode: 'percentage' })}
-                    className="accent-coral"
+                    className="accent-coral-500"
                   />
                   <span>Variación Porcentual (%)</span>
                 </label>
@@ -548,13 +565,13 @@ export const CatalogAdminPage: React.FC = () => {
                       placeholder="Ej: 4.50"
                       value={bulkCriteria.newPrice}
                       onChange={(e) => setBulkCriteria({ ...bulkCriteria, newPrice: e.target.value })}
-                      className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-obsidian outline-none focus:border-coral"
+                      className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-ink-primary outline-none focus:border-coral-500"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-muted">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-ink-muted">
                       €
                     </span>
                   </div>
-                  <span className="text-[11px] text-muted block mt-1">
+                  <span className="text-[11px] text-ink-muted block mt-1">
                     Todos los productos seleccionados pasarán a tener exactamente este precio base.
                   </span>
                 </div>
@@ -567,13 +584,13 @@ export const CatalogAdminPage: React.FC = () => {
                       placeholder="Ej: 5 o -10"
                       value={bulkCriteria.percentageChange}
                       onChange={(e) => setBulkCriteria({ ...bulkCriteria, percentageChange: e.target.value })}
-                      className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-obsidian outline-none focus:border-coral"
+                      className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm font-mono font-bold text-ink-primary outline-none focus:border-coral-500"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-muted">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-ink-muted">
                       %
                     </span>
                   </div>
-                  <span className="text-[11px] text-muted block mt-1">
+                  <span className="text-[11px] text-ink-muted block mt-1">
                     Ingrese valor positivo para aumento (ej. 5) o negativo para descuento (ej. -10).
                   </span>
                 </div>
@@ -583,7 +600,7 @@ export const CatalogAdminPage: React.FC = () => {
             <button
               type="submit"
               disabled={isBulkSubmitting}
-              className="px-6 py-3 bg-coral hover:bg-coral-dark text-white rounded-xl text-xs font-black uppercase tracking-wider transition shadow-sm flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-3 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition shadow-sm flex items-center gap-2 disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4" />
               <span>{isBulkSubmitting ? 'Aplicando tarifas...' : 'Aplicar Actualización Masiva'}</span>
@@ -594,24 +611,24 @@ export const CatalogAdminPage: React.FC = () => {
 
       {/* PESTAÑA 3: MAESTRO DE CATÁLOGO */}
       {activeTab === 'products' && (
-        <div className="bg-surface rounded-2xl border border-border shadow-soft overflow-hidden flex flex-col space-y-4 p-5">
+        <div className="bg-surface rounded-2xl border border-border shadow-card overflow-hidden flex flex-col space-y-4 p-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-border">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-72">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                 <input
                   type="text"
                   placeholder="Buscar SKU, tono, código de barras..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-canvas border border-border rounded-xl text-xs text-obsidian font-medium outline-none focus:border-coral transition"
+                  className="w-full pl-9 pr-3 py-2 bg-canvas border border-border rounded-xl text-xs text-ink-primary font-medium outline-none focus:border-coral-500 transition"
                 />
               </div>
 
               <select
                 value={selectedBrandFilter}
                 onChange={(e) => setSelectedBrandFilter(e.target.value)}
-                className="bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-obsidian outline-none"
+                className="bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-ink-primary outline-none"
               >
                 <option value="ALL">Todas las Marcas ({uniqueBrands.length})</option>
                 {uniqueBrands.map((b) => (
@@ -622,7 +639,7 @@ export const CatalogAdminPage: React.FC = () => {
               </select>
             </div>
 
-            <span className="text-xs font-mono font-bold text-muted">
+            <span className="text-xs font-mono font-bold text-ink-muted">
               Mostrando {filteredProducts.length} de {products.length} productos
             </span>
           </div>
@@ -630,7 +647,7 @@ export const CatalogAdminPage: React.FC = () => {
           <div className="overflow-x-auto max-h-[600px]">
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-canvas z-10">
-                <tr className="text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border">
+                <tr className="text-[11px] font-bold text-ink-muted uppercase tracking-wider border-b border-border">
                   <th className="py-3 px-4">SKU / Barras</th>
                   <th className="py-3 px-4">Marca & Línea</th>
                   <th className="py-3 px-4">Descripción / Familia</th>
@@ -645,31 +662,31 @@ export const CatalogAdminPage: React.FC = () => {
                   return (
                     <tr key={p.id} className="hover:bg-canvas/50 transition">
                       <td className="py-3 px-4">
-                        <span className="font-mono font-bold text-obsidian text-xs block">{p.sku}</span>
+                        <span className="font-mono font-bold text-ink-primary text-xs block">{p.sku}</span>
                         {p.barcode && (
-                          <span className="text-[10px] font-mono text-muted block">
+                          <span className="text-[10px] font-mono text-ink-muted block">
                             EAN: {p.barcode}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-bold text-coral text-[11px] block">{p.brand || 'GENERAL'}</span>
-                        <span className="text-[11px] text-muted">{p.line || 'Estándar'}</span>
+                        <span className="font-bold text-coral-600 text-[11px] block">{p.brand || 'GENERAL'}</span>
+                        <span className="text-[11px] text-ink-muted">{p.line || 'Estándar'}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="font-bold text-obsidian block">{p.name}</span>
+                        <span className="font-bold text-ink-primary block">{p.name}</span>
                         {p.familyName && (
-                          <span className="text-[10px] text-muted block">{p.familyName}</span>
+                          <span className="text-[10px] text-ink-muted block">{p.familyName}</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-black text-obsidian">
+                      <td className="py-3 px-4 text-right font-mono font-black text-ink-primary">
                         {isEditing ? (
                           <input
                             type="number"
                             step="0.01"
                             value={editPrice}
                             onChange={(e) => setEditPrice(e.target.value)}
-                            className="w-24 px-2 py-1 bg-surface border border-coral rounded-lg text-right font-mono text-xs font-bold outline-none"
+                            className="w-24 px-2 py-1 bg-surface border border-coral-500 rounded-lg text-right font-mono text-xs font-bold outline-none"
                             autoFocus
                           />
                         ) : (
@@ -703,7 +720,7 @@ export const CatalogAdminPage: React.FC = () => {
                               </button>
                               <button
                                 onClick={() => setEditingId(null)}
-                                className="p-1.5 bg-canvas hover:bg-border text-muted rounded-lg transition"
+                                className="p-1.5 bg-canvas hover:bg-border text-ink-muted rounded-lg transition"
                                 title="Cancelar"
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -715,7 +732,7 @@ export const CatalogAdminPage: React.FC = () => {
                                 setEditingId(p.id);
                                 setEditPrice(p.basePrice.toString());
                               }}
-                              className="p-1.5 text-muted hover:text-coral rounded-lg transition"
+                              className="p-1.5 text-ink-muted hover:text-coral-600 rounded-lg transition"
                               title="Editar tarifa individual"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -746,40 +763,40 @@ export const CatalogAdminPage: React.FC = () => {
       {/* MODAL: MAPEAR A SKU EXISTENTE */}
       {selectedReviewForMap && (
         <div className="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface rounded-2xl border border-border shadow-soft max-w-lg w-full p-6 space-y-4">
+          <div className="bg-surface rounded-2xl border border-border shadow-card max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-obsidian">
+              <h2 className="text-base font-bold text-ink-primary">
                 Mapear a SKU Existente
               </h2>
               <button
                 onClick={() => setSelectedReviewForMap(null)}
-                className="p-1 text-muted hover:text-obsidian"
+                className="p-1 text-ink-muted hover:text-ink-primary"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-3 bg-canvas rounded-xl text-xs space-y-1">
-              <p className="font-bold text-obsidian">Artículo en Albarán:</p>
-              <p className="font-mono text-muted">
+              <p className="font-bold text-ink-primary">Artículo en Albarán:</p>
+              <p className="font-mono text-ink-muted">
                 Marca: <strong>{selectedReviewForMap.requestedBrand || selectedReviewForMap.customBrandHint || 'General'}</strong>
               </p>
-              <p className="font-mono text-muted">
+              <p className="font-mono text-ink-muted">
                 Texto escrito: <strong>{selectedReviewForMap.requestedName || selectedReviewForMap.rawDescription}</strong>
               </p>
-              <p className="font-mono text-muted">
+              <p className="font-mono text-ink-muted">
                 Precio cobrado: <strong>{selectedReviewForMap.soldPrice || selectedReviewForMap.declaredUnitPrice} €</strong>
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-obsidian mb-1">
+              <label className="block text-xs font-bold text-ink-primary mb-1">
                 Seleccione el Producto Maestro Oficial:
               </label>
               <select
                 value={targetProductId}
                 onChange={(e) => setTargetProductId(e.target.value)}
-                className="w-full bg-canvas border border-border rounded-xl p-2.5 text-xs font-bold text-obsidian outline-none focus:border-coral"
+                className="w-full bg-canvas border border-border rounded-xl p-2.5 text-xs font-bold text-ink-primary outline-none focus:border-coral-500"
               >
                 <option value="">-- Seleccionar SKU oficial --</option>
                 {products.map((p) => (
@@ -794,7 +811,7 @@ export const CatalogAdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedReviewForMap(null)}
-                className="px-4 py-2 bg-canvas hover:bg-border text-muted rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-canvas hover:bg-border text-ink-muted rounded-xl text-xs font-bold"
               >
                 Cancelar
               </button>
@@ -814,14 +831,14 @@ export const CatalogAdminPage: React.FC = () => {
       {/* MODAL: PROMOVER A NUEVO PRODUCTO OFICIAL */}
       {selectedReviewForPromote && (
         <div className="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface rounded-2xl border border-border shadow-soft max-w-lg w-full p-6 space-y-4">
+          <div className="bg-surface rounded-2xl border border-border shadow-card max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-base font-bold text-obsidian">
+              <h2 className="text-base font-bold text-ink-primary">
                 Promover a Nuevo Producto Oficial
               </h2>
               <button
                 onClick={() => setSelectedReviewForPromote(null)}
-                className="p-1 text-muted hover:text-obsidian"
+                className="p-1 text-ink-muted hover:text-ink-primary"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -860,40 +877,40 @@ export const CatalogAdminPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-obsidian mb-1">
+                <label className="block text-xs font-bold text-ink-primary mb-1">
                   Nombre Oficial del Producto:
                 </label>
                 <input
                   type="text"
                   value={promoteForm.name}
                   onChange={(e) => setPromoteForm({ ...promoteForm, name: e.target.value })}
-                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-obsidian outline-none focus:border-coral"
+                  className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-ink-primary outline-none focus:border-coral-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Marca:</label>
+                  <label className="block text-xs font-bold text-ink-primary mb-1">Marca:</label>
                   <input
                     type="text"
                     value={promoteForm.brand}
                     onChange={(e) => setPromoteForm({ ...promoteForm, brand: e.target.value })}
-                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-obsidian outline-none focus:border-coral"
+                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-bold text-ink-primary outline-none focus:border-coral-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-obsidian mb-1">Categoría:</label>
+                  <label className="block text-xs font-bold text-ink-primary mb-1">Categoría:</label>
                   <input
                     type="text"
                     value={promoteForm.category}
                     onChange={(e) => setPromoteForm({ ...promoteForm, category: e.target.value })}
-                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-medium text-obsidian outline-none focus:border-coral"
+                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-medium text-ink-primary outline-none focus:border-coral-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-obsidian mb-1">
+                <label className="block text-xs font-bold text-ink-primary mb-1">
                   Precio Base Oficial (€):
                 </label>
                 <div className="relative w-40">
@@ -902,9 +919,9 @@ export const CatalogAdminPage: React.FC = () => {
                     step="0.01"
                     value={promoteForm.basePrice}
                     onChange={(e) => setPromoteForm({ ...promoteForm, basePrice: e.target.value })}
-                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-mono font-bold text-obsidian outline-none focus:border-coral"
+                    className="w-full bg-canvas border border-border rounded-xl px-3 py-2 text-xs font-mono font-bold text-ink-primary outline-none focus:border-coral-500"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-muted text-xs">
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono font-black text-ink-muted text-xs">
                     €
                   </span>
                 </div>
@@ -915,7 +932,7 @@ export const CatalogAdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedReviewForPromote(null)}
-                className="px-4 py-2 bg-canvas hover:bg-border text-muted rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-canvas hover:bg-border text-ink-muted rounded-xl text-xs font-bold"
               >
                 Cancelar
               </button>

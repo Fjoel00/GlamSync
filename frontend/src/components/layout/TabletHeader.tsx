@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SyncStatusBadge } from './SyncStatusBadge';
+import { ChangePasswordModal } from './ChangePasswordModal';
 import { useAuthStore } from '../../store/auth.store';
 import { useCartStore } from '../../store/cart.store';
-import { ShoppingBag, ClipboardList, Users, BarChart3, Package, LogOut, ChevronDown, UserRound } from 'lucide-react';
+import { ShoppingBag, ClipboardList, Users, BarChart3, Package, LogOut, ChevronDown, UserRound, KeyRound } from 'lucide-react';
 
 export type AppTab = 'pos' | 'orders' | 'customers' | 'reports' | 'catalog';
 
@@ -14,6 +15,7 @@ interface TabletHeaderProps {
 export const TabletHeader: React.FC<TabletHeaderProps> = ({ currentTab, onSelectTab }) => {
   const { user, clearSession } = useAuthStore();
   const { items } = useCartStore();
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const totalCartCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const tabs = [
     { id: 'pos' as const, label: 'Nuevo Pedido', icon: ShoppingBag },
@@ -58,12 +60,16 @@ export const TabletHeader: React.FC<TabletHeaderProps> = ({ currentTab, onSelect
               <p className="truncate text-sm font-bold text-ink-primary">{user?.fullName}</p>
               <p className="mt-1 text-xs text-ink-secondary">{user?.role === 'ADMIN' ? 'Administración' : 'Vendedor'} · {user?.devicePrefix}</p>
             </div>
-            <button type="button" onClick={clearSession} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink-secondary hover:bg-coral-50 hover:text-coral-700">
+            <button type="button" onClick={() => setIsChangePasswordOpen(true)} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-canvas hover:text-ink-primary">
+              <KeyRound className="h-4 w-4 text-coral-600" /> Cambiar contraseña
+            </button>
+            <button type="button" onClick={clearSession} className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-red-50 hover:text-red-700">
               <LogOut className="h-4 w-4" /> Cerrar sesión
             </button>
           </div>
         </details>
       </div>
+      {isChangePasswordOpen && <ChangePasswordModal onClose={() => setIsChangePasswordOpen(false)} />}
     </header>
   );
 };
